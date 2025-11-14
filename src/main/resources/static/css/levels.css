@@ -1,0 +1,310 @@
+.levels-page {
+    min-height: 100vh;
+    padding: 20px;
+    /* 使用与登录页相同的背景，但变淡 */
+    background-image:
+            linear-gradient(
+                    rgba(0, 0, 0, 0.6), /* 深色遮罩让背景变淡 */
+                    rgba(0, 0, 0, 0.6)
+            ),
+            url('../images/background.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed; /* 背景固定，滚动时不动 */
+}
+
+/* 加载指示器 */
+.loading-indicator {
+    text-align: center;
+    color: #d4af37;
+    font-size: 1.2rem;
+    margin: 20px 0;
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    display: inline-block;
+    margin-left: 50%;
+    transform: translateX(-50%);
+}
+
+/* 页面标题 */
+.page-title {
+    font-size: 3rem;
+    color: #d4af37;
+    text-align: center;
+    text-shadow:
+            3px 3px 0 #8b6914,
+            6px 6px 0 rgba(0, 0, 0, 0.4);
+    margin-bottom: 2rem;
+    letter-spacing: 2px;
+    padding-top: 2rem;
+}
+
+/* 关卡网格布局 */
+.levels-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 25px;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px 40px;
+}
+
+/* 关卡卡片基础样式 */
+.level-card {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 25px 20px;
+    border-radius: 15px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 3px solid transparent;
+    box-shadow:
+            0 8px 20px rgba(0, 0, 0, 0.3),
+            inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    backdrop-filter: blur(10px);
+    position: relative;
+    overflow: hidden;
+}
+
+/* 进行中关卡的特殊样式 */
+.level-card.in-progress {
+    border-color: #3498db;
+    background: rgba(52, 152, 219, 0.1);
+    box-shadow:
+            0 8px 25px rgba(52, 152, 219, 0.4),
+            inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.level-card.in-progress::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+            90deg,
+            transparent,
+            rgba(52, 152, 219, 0.2),
+            transparent
+    );
+    animation: shimmer 2s infinite;
+}
+
+/* 已完成关卡的特殊样式 */
+.level-card.completed {
+    border-color: #27ae60;
+    background: rgba(39, 174, 96, 0.1);
+    box-shadow:
+            0 8px 25px rgba(39, 174, 96, 0.3),
+            inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+/* 锁定关卡的特殊样式 */
+.level-card.locked {
+    border-color: #95a5a6;
+    background: rgba(149, 165, 166, 0.1);
+    cursor: not-allowed;
+    opacity: 0.7;
+    filter: grayscale(0.5);
+}
+
+/* 可点击关卡的悬停效果 */
+.level-card:not(.locked):hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow:
+            0 15px 30px rgba(0, 0, 0, 0.4),
+            inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.level-card.in-progress:hover {
+    box-shadow:
+            0 15px 30px rgba(52, 152, 219, 0.5),
+            inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.level-card.completed:hover {
+    box-shadow:
+            0 15px 30px rgba(39, 174, 96, 0.4),
+            inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+/* 关卡编号 */
+.level-number {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #2c3e50;
+    margin-bottom: 8px;
+    text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+/* 关卡标题 */
+.level-title {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #3498db;
+    margin-bottom: 8px;
+}
+
+/* 关卡状态 */
+.level-status {
+    font-size: 1rem;
+    margin-bottom: 15px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    display: inline-block;
+}
+
+.level-card.in-progress .level-status {
+    background: rgba(52, 152, 219, 0.2);
+    color: #2980b9;
+}
+
+.level-card.completed .level-status {
+    background: rgba(39, 174, 96, 0.2);
+    color: #27ae60;
+}
+
+.level-card.locked .level-status {
+    background: rgba(149, 165, 166, 0.2);
+    color: #7f8c8d;
+}
+
+/* 关卡统计信息 */
+.level-stats {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 15px;
+    font-size: 0.9rem;
+    color: #7f8c8d;
+}
+
+.stat {
+    padding: 4px 8px;
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 4px;
+}
+
+/* 关卡预览区域 */
+.level-preview {
+    height: 60px;
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 8px;
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #7f8c8d;
+    font-size: 0.9rem;
+    border: 2px dashed rgba(0, 0, 0, 0.1);
+    padding: 0 10px;
+    text-align: center;
+}
+
+/* 重置进度区域 */
+.reset-section {
+    text-align: center;
+    margin-top: 20px;
+    padding-bottom: 40px;
+}
+
+.reset-btn {
+    padding: 12px 24px;
+    background: linear-gradient(145deg, #e74c3c, #c0392b);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    margin: 10px;
+    box-shadow:
+            0 4px 0 #8b6914,
+            0 6px 10px rgba(0, 0, 0, 0.3);
+}
+
+.reset-btn:hover {
+    transform: translateY(-2px);
+    box-shadow:
+            0 6px 0 #8b6914,
+            0 8px 15px rgba(0, 0, 0, 0.4);
+}
+
+.reset-btn:active {
+    transform: translateY(2px);
+    box-shadow:
+            0 2px 0 #8b6914,
+            0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* 闪烁动画 */
+@keyframes shimmer {
+    0% {
+        left: -100%;
+    }
+    100% {
+        left: 100%;
+    }
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .page-title {
+        font-size: 2.2rem;
+        padding-top: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .levels-grid {
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        padding: 0 15px 30px;
+    }
+
+    .level-card {
+        padding: 20px 15px;
+    }
+
+    .level-number {
+        font-size: 1.3rem;
+    }
+
+    .level-title {
+        font-size: 1.1rem;
+    }
+
+    .level-status {
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .page-title {
+        font-size: 1.8rem;
+    }
+
+    .levels-grid {
+        grid-template-columns: 1fr;
+        max-width: 300px;
+    }
+
+    .level-card {
+        padding: 18px 15px;
+    }
+
+    .level-card:not(.locked):hover {
+        transform: translateY(-5px) scale(1.01);
+    }
+}
+
+/* 像素风格增强 */
+.levels-page * {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+}
+
+.level-card {
+    image-rendering: pixelated;
+}

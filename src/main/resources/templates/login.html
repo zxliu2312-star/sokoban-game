@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>推裤衩物语 - 登录</title>
+    <link rel="stylesheet" th:href="@{/css/login.css}" />
+</head>
+<body>
+<div class="login-page">
+    <div class="login-container">
+        <div class="game-title">推"裤衩"物语</div>
+
+        <form class="login-card" th:action="@{/login}" method="post">
+            <input type="text" name="username" class="username-input" placeholder="输入你的游戏昵称" maxlength="20" required autofocus />
+            <button type="submit" class="start-btn">开始游戏</button>
+        </form>
+
+        <div class="error-message" th:if="${error}" th:text="${error}"></div>
+    </div>
+</div>
+</body>
+</html>

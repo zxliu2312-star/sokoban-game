@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>关卡选择</title>
+    <link rel="stylesheet" href="/css/levels.css">
+</head>
+<body>
+<div class="levels-page">
+
+    <!-- 页面标题 -->
+    <div class="page-title">关卡选择</div>
+
+    <!-- 加载提示 -->
+    <div id="loading" class="loading-indicator">加载中...</div>
+
+    <!-- 关卡网格 -->
+    <div class="levels-grid" id="levelsGrid"></div>
+
+    <!-- 底部按钮 -->
+    <div class="reset-section">
+        <button class="reset-btn" onclick="goToLeaderboard()">查看排行榜</button>
+        <button class="reset-btn" onclick="goToLogin()">返回登录</button>
+        <button class="reset-btn" onclick="resetProgress()">重置游戏进度</button>
+    </div>
+
+</div>
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    // 安全地把后端 user 转为 JS 对象
+    let user = /*[[${user != null} ? ${#objects.toJson(user)} : 'null']]*/ null;
+
+    if (!user) {
+        alert("请先登录！");
+        window.location.href = "/login";
+    }
+
+    const totalLevels = 4;
+    const levelInfo = [
+        { id: 1, title: '经典推箱', description: '推动箱子到目标点' },
+        { id: 2, title: '子箱推', description: '拉动身后的箱子移动' },
+        { id: 3, title: '换箱子', description: '与箱子交换位置' },
+        { id: 4, title: '换位思考', description: '玩家变成箱子移动到终点' }
+    ];
+
+    function loadProgress() {
+        const saved = localStorage.getItem('gameProgress');
+        if (saved) return JSON.parse(saved);
+
+        const initial = {
+            currentLevel: 1,
+            completedLevels: [],
+            levelStats: {}
+        };
+        localStorage.setItem('gameProgress', JSON.stringify(initial));
+        return initial;
+    }
+
+    let gameProgress = loadProgress();
+
+    // 从后端获取用户通关数
+    fetch(`/api/user/progress/${user.id}`)
+        .then(resp => resp.json())
+        .then(data => {
+            const played = data.user.totalGamesPlayed || 0;
+            const unlocked = Math.min(played + 1, totalLevels);
+            gameProgress.currentLevel = unlocked;
+            gameProgress.completedLevels = Array.from({length: played}, (_, i) => i + 1);
+            localStorage.setItem('gameProgress', JSON.stringify(gameProgress));
+            renderLevels();
+            document.getElementById("loading").style.display = "none";
+        })
+        .catch(err => {
+            console.error("后端进度获取失败，使用本地进度", err);
+            renderLevels();
+            document.getElementById("loading").style.display = "none";
+        });
+
+    function getLevelStatus(level) {
+        if (gameProgress.completedLevels.includes(level)) return "completed";
+        if (level <= gameProgress.currentLevel) return "in-progress";
+        return "locked";
+    }
+
+    function renderLevels() {
+        const grid = document.getElementById("levelsGrid");
+        grid.innerHTML = "";
+        for (let level = 1; level <= totalLevels; level++) {
+            const status = getLevelStatus(level);
+            const info = levelInfo.find(e => e.id === level);
+            grid.innerHTML += `
+                <div class="level-card ${status}" onclick="startLevel(${level})">
+                    <div class="level-number">第 ${level} 关</div>
+                    <div class="level-title">${info.title}</div>
+                    <div class="level-status">
+                        ${status === "completed" ? "✅ 已完成" : status === "in-progress" ? "🎮 进行中" : "🔒 未开始"}
+                    </div>
+                    ${status !== "locked" ? `<div class="level-preview">${info.description}</div>` : ""}
+                </div>
+            `;
+        }
+    }
+
+    function startLevel(level) {
+        const status = getLevelStatus(level);
+        if (status === "locked") {
+            alert("该关卡尚未解锁！");
+            return;
+        }
+        window.location.href = `/game?level=${level}`;
+    }
+
+    function resetProgress() {
+        if (!confirm("确定重置全部进度？")) return;
+        const initial = { currentLevel: 1, completedLevels: [], levelStats: {} };
+        localStorage.setItem('gameProgress', JSON.stringify(initial));
+        gameProgress = initial;
+        renderLevels();
+        alert("已重置！");
+    }
+
+    function goToLeaderboard() {
+        window.location.href = "/leaderboard";
+    }
+
+    function goToLogin() {
+        window.location.href = "/login";
+    }
+    /*]]>*/
+</script>
+
+</body>
+</html>

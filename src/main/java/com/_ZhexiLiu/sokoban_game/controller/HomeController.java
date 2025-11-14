@@ -1,62 +1,89 @@
 package com._ZhexiLiu.sokoban_game.controller;
 
+import com._ZhexiLiu.sokoban_game.entity.User;
+import com._ZhexiLiu.sokoban_game.service.UserService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.*;
 
 import jakarta.servlet.http.HttpSession;
 
 @Controller
-@CrossOrigin(origins = "http://localhost:5173", allowCredentials = "true")
 public class HomeController {
 
+    @Autowired
+    private UserService userService;
+
+    // 首页（判断是否登录）
     @GetMapping("/")
-    public String home(HttpSession session, Model model) {
-        Object user = session.getAttribute("user");
-        if (user == null) {
-            return "redirect:/quick-login";
-        }
-        model.addAttribute("user", user);
-        return "index";
-    }
-
-    @GetMapping("/quick-login")
-    public String quickLoginPage(HttpSession session) {
-        // 如果已经登录，重定向到首页
-        if (session.getAttribute("user") != null) {
-            return "redirect:/";
-        }
-        return "quick-login";
-    }
-
-    @GetMapping("/game")
-    public String gamePage(HttpSession session, Model model) {
+    public String home(HttpSession session) {
         Object user = session.getAttribute("user");
         if (user == null) {
             return "redirect:/login";
         }
-        model.addAttribute("user", user);
-        return "game";
+        return "redirect:/levels";
     }
 
+    // 登录页
+    @GetMapping("/login")
+    public String loginPage() {
+        return "login"; // login.html
+    }
+
+    // 登录表单提交处理
+    @PostMapping("/login")
+    public String loginSubmit(@RequestParam String username, HttpSession session, Model model) {
+        if (username == null || username.trim().length() < 2) {
+            model.addAttribute("error", "用户名至少需要2个字符");
+            return "login";
+        }
+
+        // 使用 UserService 创建或获取用户
+        User user = userService.quickLogin(username.trim());
+        session.setAttribute("user", user);
+
+        return "redirect:/levels";
+    }
+
+    // 关卡选择页
     @GetMapping("/levels")
     public String levelsPage(HttpSession session, Model model) {
-        Object user = session.getAttribute("user");
+        User user = (User) session.getAttribute("user");
         if (user == null) {
             return "redirect:/login";
         }
         model.addAttribute("user", user);
-        return "levels";
+        return "levels"; // levels.html
     }
 
-    @GetMapping("/leaderboard")
-    public String leaderboardPage(HttpSession session, Model model) {
-        Object user = session.getAttribute("user");
+    // 游戏页
+    @GetMapping("/game")
+    public String gamePage(@RequestParam(required = false) Integer level, HttpSession session, Model model) {
+        User user = (User) session.getAttribute("user");
         if (user == null) {
             return "redirect:/login";
         }
         model.addAttribute("user", user);
-        return "leaderboard";
+        model.addAttribute("level", level != null ? level : 1);
+        return "game"; // game.html
+    }
+
+    // 排行榜页
+    @GetMapping("/leaderboard")
+    public String leaderboardPage(HttpSession session, Model model) {
+        User user = (User) session.getAttribute("user");
+        if (user == null) {
+            return "redirect:/login";
+        }
+        model.addAttribute("user", user);
+        return "leaderboard"; // leaderboard.html
+    }
+
+    // 登出
+    @PostMapping("/logout")
+    public String logout(HttpSession session) {
+        session.invalidate();
+        return "redirect:/login";
     }
 }
